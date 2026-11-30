@@ -10,6 +10,14 @@ const { getAllBarbers } = require('../../repositories/barbers-repository')
 const { getAllServices } = require('../../repositories/services-repository')
 const { findUserById } = require('../../repositories/users-repository')
 
+const DAYS_OF_APPOINTMENT_HISTORY = 3
+const madridDateFormatter = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Madrid',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+})
+
 async function getAppoimnetsbyDay(req, res) {
     try {
         const { role } = req.auth
@@ -24,6 +32,32 @@ async function getAppoimnetsbyDay(req, res) {
         )
 
         if (!date) throwJsonError(400, 'La fecha es requerida')
+
+        if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+            throwJsonError(400, 'La fecha debe tener el formato YYYY-MM-DD')
+        }
+
+        const parsedDate = new Date(`${date}T00:00:00Z`)
+        if (
+            Number.isNaN(parsedDate.getTime()) ||
+            parsedDate.toISOString().slice(0, 10) !== date
+        ) {
+            throwJsonError(400, 'La fecha no es válida')
+        }
+
+        const { year, month, day } = Object.fromEntries(
+            madridDateFormatter
+                .formatToParts(new Date())
+                .map(({ type, value }) => [type, value])
+        )
+        const earliestDate = new Date(`${year}-${month}-${day}T00:00:00Z`)
+        earliestDate.setUTCDate(
+            earliestDate.getUTCDate() - DAYS_OF_APPOINTMENT_HISTORY
+        )
+
+        if (parsedDate < earliestDate) {
+            return res.status(200).send({ data: [] })
+        }
 
         const appointments = await getAppoimentsByDate(date, idBarbershop)
 
