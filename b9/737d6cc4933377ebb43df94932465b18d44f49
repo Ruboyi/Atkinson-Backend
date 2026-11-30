@@ -1,0 +1,31 @@
+app/controllers/appointments/get-appoiments-by-day-controller.js
+  s_e20663b7b56518::t_e0fc41b3ba83fb 13,53,57-58
+  s_e20663b7b56518::t_55735c2e92eae6 14-20,36-40,45-48,52,59-60
+  s_e20663b7b56518::t_e34ba9fb558a02 54-56
+  s_e20663b7b56518::t_1f21ce145d2124 41-44,49-51
+  s_053b73d2f93400::t_16f9ea035463b8 61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b9737d6cc4933377ebb43df94932465b18d44f49",
+  "prompts": {},
+  "sessions": {
+    "s_053b73d2f93400": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd3ae8376ffebr8ZDNPg8796y0",
+        "model": "unknown"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    },
+    "s_e20663b7b56518": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22c54-2509-7a23-b73e-12509c809547",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    }
+  }
+}
