@@ -1,16 +1,11 @@
 'use strict'
 
 const Joi = require('joi')
-const {
-    findAppoimentsByBarberIdAndDate,
-} = require('../../repositories/appointment-repository')
+const { updateAppointment } = require('../../repositories/appointment-repository')
 const createJsonError = require('../../errors/create-json-error')
 const throwJsonError = require('../../errors/throw-json-error')
-const {
-    findAppoimentsById,
-    updateAppoimnetByAppoimentId,
-} = require('../../repositories/appointment-repository')
-const { getAppoimentsByAppointmentId } = require('../../helpers/utils')
+const { getAppointmentDetails } = require('../../helpers/utils')
+const { appointmentDateForStorage } = require('../../helpers/appointment-date')
 const logger = require('../../logs/logger')
 const { sendMailCitaActualizada } = require('../../helpers/mail-smtp-SendGrid')
 const { findUserById } = require('../../repositories/users-repository')
@@ -24,7 +19,7 @@ const schema = Joi.object().keys({
     idService: Joi.number().integer().positive().required(),
     idBarber: Joi.number().integer().positive().required(),
     appointmentDate: Joi.date().required(),
-    barbershopId: Joi.number().required(),
+    barbershopId: Joi.number().integer().positive().required(),
 })
 
 async function updateAppointementAdmin(req, res) {
@@ -38,57 +33,21 @@ async function updateAppointementAdmin(req, res) {
         )
 
         const { body } = req
-        await schema.validateAsync(body)
-        const {
-            idAppointment,
-            idService,
-            appointmentDate,
-            idBarber,
-            barbershopId,
-        } = body
-
-        const appointment = await findAppoimentsById(idAppointment)
-
-        if (!appointment) throwJsonError(400, 'La cita no existe')
-
-        //Comprobar que no haya otra cita a la misma hora con el mismo barbero
-
-        const appointments = await findAppoimentsByBarberIdAndDate(
-            idBarber,
-            appointmentDate
-        )
-
-        if (
-            appointments.length > 0 &&
-            appointments[0].idAppointment !== idAppointment
-        )
-            throwJsonError(400, 'El barbero ya tiene una cita a esa hora')
-
-        //Comprobar que esa hora no haya pasado
-
-        if (new Date(appointmentDate).getTime() < new Date().getTime())
-            throwJsonError(400, 'La hora de la cita ya ha pasado')
-
-        await updateAppoimnetByAppoimentId({
-            idAppointment,
-            idService,
-            appointmentDate,
-            idBarber,
-            barbershopId,
+        const data = await schema.validateAsync(body)
+        const { idAppointment, idService, appointmentDate } = body
+        const appointment = await updateAppointment({
+            ...data,
+            appointmentDate: appointmentDateForStorage(appointmentDate, data.appointmentDate),
         })
         const io = req.app.get('socketio')
 
-        const appointmentsByAppointmentId = await getAppoimentsByAppointmentId(
-            idAppointment
-        )
-
-        io.emit('updateAppointment', appointmentsByAppointmentId)
+        io.emit('updateAppointment', await getAppointmentDetails(appointment))
 
         logger.info(
-            `Admin con id: ${req.auth.idUser} ha actualizado la cita al usuario con id: ${appointmentsByAppointmentId.idUser} y con id de cita: ${appointmentsByAppointmentId.idAppointment}`
+            `Admin con id: ${req.auth.idUser} ha actualizado la cita al usuario con id: ${appointment.idUser} y con id de cita: ${appointment.idAppointment}`
         )
 
-        const user = await findUserById(appointmentsByAppointmentId.idUser)
+        const user = await findUserById(appointment.idUser)
         const { nameUser, email } = user
 
         const expo = new Expo()
@@ -116,7 +75,7 @@ async function updateAppointementAdmin(req, res) {
                     )
                     tickets.push(...ticketChunk)
                     await createNotification(
-                        appointmentsByAppointmentId.idUser,
+                        appointment.idUser,
                         title,
                         messageBody
                     )
@@ -128,7 +87,7 @@ async function updateAppointementAdmin(req, res) {
                 }
             }
             logger.info(
-                `Usuario con id: ${appointmentsByAppointmentId.idUser} ha recibido una notificación de cita actualizada`
+                `Usuario con id: ${appointment.idUser} ha recibido una notificación de cita actualizada`
             )
         }
 

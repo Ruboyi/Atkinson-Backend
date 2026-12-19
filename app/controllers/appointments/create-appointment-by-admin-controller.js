@@ -1,23 +1,19 @@
 const Joi = require('joi')
-const {
-    createAppointment,
-    findAppointmentsByBarberIdAndDate,
-    findAppoimentsByBarberIdAndDate,
-} = require('../../repositories/appointment-repository')
+const { createAppointment } = require('../../repositories/appointment-repository')
 const createJsonError = require('../../errors/create-json-error')
 const throwJsonError = require('../../errors/throw-json-error')
-const { createUserByAdmin } = require('../../repositories/users-repository')
-const { getAppoimentsByAppointmentId } = require('../../helpers/utils')
+const { getAppointmentDetails } = require('../../helpers/utils')
+const { appointmentDateForStorage } = require('../../helpers/appointment-date')
 const logger = require('../../logs/logger')
 
 const schema = Joi.object().keys({
-    barberId: Joi.number().required(),
+    barberId: Joi.number().integer().positive().required(),
     appointmentDate: Joi.date().required(),
-    serviceId: Joi.number().required(),
+    serviceId: Joi.number().integer().positive().required(),
     nameUser: Joi.string().min(3).max(120),
     phone: Joi.string().min(7).max(20),
-    idUser: Joi.number(),
-    barbershopId: Joi.number().required(),
+    idUser: Joi.number().integer().min(0),
+    barbershopId: Joi.number().integer().positive().required(),
 })
 
 async function createAppointmentByAdminController(req, res) {
@@ -36,52 +32,24 @@ async function createAppointmentByAdminController(req, res) {
             `Admin con id: ${auth.idUser} solicitando una cita con ${body}`
         )
 
-        await schema.validateAsync(body)
-
-        const newAppointment = {
-            ...body,
-            idUser: body.idUser || null,
-        }
-
-        if (!newAppointment.idUser) {
-            // Crear nuevo usuario si no se proporciona el idUser
-            const userId = await createUserByAdmin({
-                nameUser: body.nameUser,
-                phone: body.phone,
-            })
-            if (!userId) {
-                throwJsonError(400, 'No se pudo crear el usuario para la cita')
-            }
-
-            newAppointment.idUser = userId
-        }
-
-        // Comprobar si ya tiene una cita a esa hora
-        const appointments = await findAppoimentsByBarberIdAndDate(
-            newAppointment.barberId,
-            newAppointment.appointmentDate
+        const data = await schema.validateAsync(body)
+        const appointment = await createAppointment(
+            {
+                ...data,
+                appointmentDate: appointmentDateForStorage(body.appointmentDate, data.appointmentDate),
+            },
+            { asAdmin: true }
         )
-
-        if (appointments.length > 0) {
-            throwJsonError(400, 'El barbero ya tiene una cita a esa hora')
-        }
-
-        const appointmentId = await createAppointment(newAppointment)
-
-        if (!appointmentId) {
-            throwJsonError(400, 'No se pudo crear la cita')
-        }
-
-        const appoimentEdit = await getAppoimentsByAppointmentId(appointmentId)
+        const { idAppointment } = appointment
 
         const io = req.app.get('socketio')
-        io.emit('newAppointment', appoimentEdit)
+        io.emit('newAppointment', await getAppointmentDetails(appointment))
 
         logger.info(
-            `Admin con id: ${auth.idUser} ha creado la cita con id: ${appointmentId}`
+            `Admin con id: ${auth.idUser} ha creado la cita con id: ${idAppointment}`
         )
 
-        res.status(201).json({ idAppointment: appointmentId })
+        res.status(201).json({ idAppointment })
     } catch (error) {
         logger.error(`Error al crear la cita`, error)
         createJsonError(error, res)
