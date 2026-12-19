@@ -1,0 +1,24 @@
+app/repositories/appointment-repository.js
+  s_286d4c8929fbf1::t_dcf78248d15268 3,128-130
+  s_286d4c8929fbf1::t_82fc9dcb8a2706 131
+app/helpers/appointment-date.js
+  s_286d4c8929fbf1::t_dcf78248d15268 29-42,59
+test/client-booking-window.test.js
+  s_286d4c8929fbf1::t_dcf78248d15268 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4018f3d8603d35821fb98d91e1e1e26fa162d78a",
+  "prompts": {},
+  "sessions": {
+    "s_286d4c8929fbf1": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28e12-e190-73e3-b6e0-971b7b6abcb9",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    }
+  }
+}
