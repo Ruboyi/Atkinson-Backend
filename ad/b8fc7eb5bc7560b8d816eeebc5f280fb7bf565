@@ -1,0 +1,20 @@
+app/repositories/appointment-repository.js
+  s_e9840d68db9553::t_94af746238209c 9,65,67-68,72,85-86,139-143,191
+  s_e9840d68db9553::t_42f59f3001f9cd 77,87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "adb8fc7eb5bc7560b8d816eeebc5f280fb7bf565",
+  "prompts": {},
+  "sessions": {
+    "s_e9840d68db9553": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28dd1-3286-7fb2-a0e7-230ae58dd469",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    }
+  }
+}
