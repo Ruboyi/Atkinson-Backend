@@ -1,0 +1,45 @@
+app/repositories/appointment-repository.js
+  s_e9840d68db9553::t_9c16ffcd8d1f7c 2,4,6,9-13,15-16,18-59,70-72,76-77,89,93-130,132-150,158-168,172-178,180,182-192,194-198,200-207,209,212-213,216-221,223-228,291-292
+  s_e9840d68db9553::t_724ddc0d25ba97 7-8,66-69,73-75,78-88
+  s_e9840d68db9553::t_6eb4ac543e8984 3,14,60-65,90-92,131,152-157,170-171,179,181,210-211,214-215
+  s_ca1af58fa1e21c::t_b45b7d13708fe6 151,169
+app/controllers/appointments/create-appointment-controller.js
+  s_e9840d68db9553::t_585b62607c1cb9 2,4-5,17,19-20,32-37,40,81,85
+app/helpers/appointment-date.js
+  s_e9840d68db9553::t_924a5cdc3ec6be 1-10,12-18,20-28
+  s_e9840d68db9553::t_6eb4ac543e8984 11,19,29-47
+app/repositories/users-repository.js
+  s_e9840d68db9553::t_924a5cdc3ec6be 51,58
+app/controllers/appointments/update-appointment-admin-controller.js
+  s_e9840d68db9553::t_5d2afb3ce718d8 4,7-8,22,36-40,44,47,50,78,90
+app/controllers/appointments/cancel-appointment-controllers.js
+  s_e9840d68db9553::t_5d2afb3ce718d8 7,16,24-27,31
+app/controllers/appointments/create-appointment-by-admin-controller.js
+  s_e9840d68db9553::t_585b62607c1cb9 2,5-6,10,12,15-16,35-41,43,46,49,52
+app/helpers/utils.js
+  s_e9840d68db9553::t_585b62607c1cb9 18,51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "0d9cc8413ed80f2ee14284f9d5c1e3421a972d7e",
+  "prompts": {},
+  "sessions": {
+    "s_ca1af58fa1e21c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a28b1e-e696-7882-94ce-d69c83e3be25",
+        "model": "unknown"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    },
+    "s_e9840d68db9553": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28dd1-3286-7fb2-a0e7-230ae58dd469",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    }
+  }
+}
