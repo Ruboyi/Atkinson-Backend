@@ -8,6 +8,7 @@ const getAllUser = require('../controllers/users/get-all-user-controller')
 const getAllUserPublic = require('../controllers/users/get-all-user-public-controller')
 const getUserById = require('../controllers/users/get-user-by-id-controller')
 const getUserProfile = require('../controllers/users/get-user-profile-controller')
+const getUserSession = require('../controllers/users/get-user-session-controller')
 const loginUser = require('../controllers/users/login-user-controller')
 const logoutUser = require('../controllers/users/logout-user-controller')
 const registerUser = require('../controllers/users/register-user-controller')
@@ -53,5 +54,6 @@ router
     .delete(validateAuth, deleteUserById)
     .put(validateAuth, banUserById)
 router.route('/profile').all(validateAuth).get(getUserProfile)
+router.get('/session', validateAuth, getUserSession)
 
 module.exports = router

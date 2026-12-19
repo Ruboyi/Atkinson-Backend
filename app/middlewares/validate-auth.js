@@ -22,8 +22,8 @@ function validateAuth(req, res, next) {
         const token = extractAccessToken(headers)
         const decodedToken = jwt.verify(token, JWT_SECRET)
 
-        const { idUser, nameUser, role } = decodedToken
-        req.auth = { idUser, nameUser, role }
+        const { idUser, nameUser, role, exp } = decodedToken
+        req.auth = { idUser, nameUser, role, exp }
 
         next()
     } catch (error) {
