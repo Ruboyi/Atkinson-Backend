@@ -1,0 +1,35 @@
+app/controllers/barbers/get-all-barbers-with-schedule.js
+  s_efb9c85d80da90::t_0d43ac683a4398 21,27
+app/controllers/appointments/get-all-appoiments-by-barber-id.js
+  s_efb9c85d80da90::t_0d43ac683a4398 19
+test/create-json-error.test.js
+  s_efb9c85d80da90::t_0d43ac683a4398 1-40
+app/controllers/services/get-all-services-controller.js
+  s_efb9c85d80da90::t_0d43ac683a4398 21
+app/errors/create-json-error.js
+  s_efb9c85d80da90::t_0d43ac683a4398 4-10
+app/controllers/schedules/update-schedules-by-id.js
+  s_efb9c85d80da90::t_0d43ac683a4398 25
+app/controllers/barbershops/get-barbershops-controller.js
+  s_efb9c85d80da90::t_0d43ac683a4398 21
+app/controllers/services/get-services-by-barber-controller.js
+  s_efb9c85d80da90::t_0d43ac683a4398 24-25
+app/controllers/barbers/get-all-barbers-controller.js
+  s_efb9c85d80da90::t_0d43ac683a4398 19,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "144d30e13cc8dfd55f0aec2fa4a50b8f80c5ea82",
+  "prompts": {},
+  "sessions": {
+    "s_efb9c85d80da90": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28e05-f10b-7501-9549-c1e80d81d33a",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    }
+  }
+}
