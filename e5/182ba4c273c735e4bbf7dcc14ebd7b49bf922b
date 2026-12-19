@@ -1,0 +1,31 @@
+app/controllers/users/forgot-password-controller.js
+  s_433aa304baa337::t_16a5ab4a05ace4 3,6-7,14-17,19-20,22,25-30,32-35
+app/controllers/users/update-user-controller.js
+  s_433aa304baa337::t_16a5ab4a05ace4 40-41,46-47,50-54
+app/repositories/users-repository.js
+  s_433aa304baa337::t_16a5ab4a05ace4 99,101-112,164,166-173,176,178-184,186-196,198-205,301-303
+app/routes/users-routes.js
+  s_433aa304baa337::t_a33e64b3b98b01 53-54
+docs/database/migrations/2026-12-19-password-reset.sql
+  s_433aa304baa337::t_16a5ab4a05ace4 1-6
+app/controllers/users/update-password-public-controller.js
+  s_433aa304baa337::t_16a5ab4a05ace4 3,5,8-9,14,16-21,23-25,27-30,32-35,37-39,41-43,47
+app/helpers/mail-smtp-SendGrid.js
+  s_433aa304baa337::t_16a5ab4a05ace4 71,73,83,89-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e5182ba4c273c735e4bbf7dcc14ebd7b49bf922b",
+  "prompts": {},
+  "sessions": {
+    "s_433aa304baa337": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28da8-981e-77b1-8cef-ff1ad4f584f1",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    }
+  }
+}
