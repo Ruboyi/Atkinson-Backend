@@ -96,30 +96,20 @@ async function getUserByVerificationCode(code) {
 }
 
 async function udpateUserById(data) {
-    const { idUser, nameUser, email, phone } = data
+    const { idUser, nameUser, email, phone, previousEmail, verificationCode } = data
     const pool = await getPool()
-    const sql = `
-    UPDATE users
-    SET nameUser = ?, email = ?, phone = ?
-    WHERE idUser = ?
-  `
-    await pool.query(sql, [nameUser, email, phone, idUser])
-
-    return true
-}
-
-async function addVerificationCode(idUser, code) {
-    const now = new Date()
-    const pool = await getPool()
-    const sql = `
-    UPDATE users SET verificationCode = ?,
-    updatedAt = ?,
-    verifiedAt = NULL
-    WHERE idUser = ?
-  `
-    const [created] = await pool.query(sql, [code, now, idUser])
-
-    return created.insertId
+    const sql = verificationCode
+        ? `UPDATE users
+           SET nameUser = ?, email = ?, phone = ?, verificationCode = ?,
+               updatedAt = ?, verifiedAt = NULL,
+               passwordResetTokenHash = NULL, passwordResetExpiresAt = NULL
+           WHERE idUser = ? AND (BINARY email <=> BINARY ?)`
+        : `UPDATE users SET nameUser = ?, email = ?, phone = ?
+           WHERE idUser = ? AND (BINARY email <=> BINARY ?)`
+    const params = [nameUser, email, phone]
+    if (verificationCode) params.push(verificationCode, new Date())
+    const [result] = await pool.query(sql, [...params, idUser, previousEmail])
+    return result.affectedRows === 1
 }
 
 async function findUserProfileImage(idUser) {
@@ -171,30 +161,48 @@ async function desBlockUserById(id) {
     return true
 }
 
-async function udpatePassworByNameUser(nameUser, password) {
+async function savePasswordResetToken(idUser, email, tokenHash) {
     const pool = await getPool()
-    const sql = `
-    UPDATE users
-    SET password = ?
-    WHERE nameUser = ?
-  `
-    await pool.query(sql, [password, nameUser])
+    const [result] = await pool.execute(
+        `UPDATE users
+         SET passwordResetTokenHash = ?,
+             passwordResetExpiresAt = UTC_TIMESTAMP() + INTERVAL 30 MINUTE
+         WHERE idUser = ? AND BINARY email = BINARY ?`,
+        [tokenHash, idUser, email]
+    )
+    return result.affectedRows === 1
+}
 
-    return true
+async function findPasswordResetUserId(tokenHash) {
+    const pool = await getPool()
+    const [[user]] = await pool.execute(
+        `SELECT idUser FROM users WHERE passwordResetTokenHash = ?
+         AND passwordResetExpiresAt > UTC_TIMESTAMP()`,
+        [tokenHash]
+    )
+    return user?.idUser
+}
+
+async function consumePasswordResetToken(idUser, tokenHash, password) {
+    const pool = await getPool()
+    const [result] = await pool.execute(
+        `UPDATE users
+         SET password = ?, passwordResetTokenHash = NULL, passwordResetExpiresAt = NULL
+         WHERE idUser = ? AND passwordResetTokenHash = ?
+           AND passwordResetExpiresAt > UTC_TIMESTAMP()`,
+        [password, idUser, tokenHash]
+    )
+    return result.affectedRows === 1
 }
 
 async function updatePasswordByIdUser(idUser, password) {
     const pool = await getPool()
-    const sql = `
-      UPDATE users
-      SET password = ?
-      WHERE idUser = ?
-    `
-    const response = await pool.query(sql, [password, idUser])
-
-    console.log(response)
-
-    return true
+    await pool.execute(
+        `UPDATE users
+         SET password = ?, passwordResetTokenHash = NULL, passwordResetExpiresAt = NULL
+         WHERE idUser = ?`,
+        [password, idUser]
+    )
 }
 
 async function updateUserLoginById(id) {
@@ -219,17 +227,6 @@ async function updateLastLoginById(id) {
     const sql = `UPDATE users SET lastLogin = ?  WHERE (idUser = ?);`
     await pool.query(sql, [now, id])
 
-    return true
-}
-
-async function updateUserVerificationCode(userId, verificationCode) {
-    const pool = await getPool()
-    const sql = `
-    UPDATE users
-    SET verificationCode = ?
-    WHERE idUser = ?
-    `
-    await pool.query(sql, [verificationCode, userId])
     return true
 }
 
@@ -294,7 +291,6 @@ module.exports = {
     activateUser,
     getUserByVerificationCode,
     udpateUserById,
-    addVerificationCode,
     findUserProfileImage,
     uploadUserProfileImage,
     removeUserById,
@@ -302,13 +298,14 @@ module.exports = {
     findAllUser,
     blockUserById,
     desBlockUserById,
-    udpatePassworByNameUser,
+    savePasswordResetToken,
+    findPasswordResetUserId,
+    consumePasswordResetToken,
     updateUserLoginById,
     updateUserLogoutById,
     updateLastLoginById,
     findAllUserPublic,
     createUserByAdmin,
-    updateUserVerificationCode,
     updatePasswordByIdUser,
     updateExpoPushTokenByIdUser,
     getAllExpoPushTokenAdmin,

@@ -14,8 +14,6 @@ const registerUser = require('../controllers/users/register-user-controller')
 const udpatePassword = require('../controllers/users/update-password-by-id-controller')
 const updateUser = require('../controllers/users/update-user-controller')
 const validateAuth = require('../middlewares/validate-auth')
-const requestPasswordReset = require('../controllers/users/reset-password-controller')
-const recoveryPasswordController = require('../controllers/users/recovery-password-controller')
 const updateExpoPushToken = require('../controllers/users/update-expo-token-controller-by-user-id')
 const updateUserUrlImage = require('../controllers/users/upload-user-image-url-controller')
 const getUserInfoAdminById = require('../controllers/users/get-user-info-admin-controller')
@@ -30,12 +28,8 @@ const router = express.Router()
 // URL's PÚBLICAS, por ejemplo:
 // router.route('/').get(nombreFuncion);
 
-router.route('/password/:code').put(udpatePassword)
 router.route('/register').post(registerUser)
 router.route('/activation').get(validateUser)
-// router.route("/recovery-password").post(recoveryPassword);
-router.route('/reset-password').post(requestPasswordReset)
-router.route('/recovery-password').post(recoveryPasswordController)
 router.route('/forgot-password').post(forgotPassword)
 router.route('/update-password-public/:code').post(udpatePasswordPublic)
 router.route('/login').post(loginUser)
@@ -56,9 +50,8 @@ router.route('/upload').all(validateAuth).post(updateUserUrlImage)
 router.route('/new-password/').all(validateAuth).put(udpatePassword)
 router
     .route('/:userId')
-    .all(validateAuth)
-    .delete(deleteUserById)
-    .put(banUserById)
+    .delete(validateAuth, deleteUserById)
+    .put(validateAuth, banUserById)
 router.route('/profile').all(validateAuth).get(getUserProfile)
 
 module.exports = router

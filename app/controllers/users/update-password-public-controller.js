@@ -1,47 +1,47 @@
 'use strict'
 
+const { createHash } = require('node:crypto')
 const Joi = require('joi')
-const createJsonError = require('../../errors/create-json-error')
-const throwJsonError = require('../../errors/throw-json-error')
-const {
-    getUserByVerificationCode,
-    udpatePassworByNameUser,
-} = require('../../repositories/users-repository')
 const bcrypt = require('bcryptjs')
-const logger = require('../../logs/logger')
+const createJsonError = require('../../errors/create-json-error')
+const {
+    findPasswordResetUserId,
+    consumePasswordResetToken,
+} = require('../../repositories/users-repository')
 
 const schema = Joi.object().keys({
     password: Joi.string().min(4).max(20).required(),
-})
+}).required()
 
-async function udpatePasswordPublic(req, res) {
+function invalidLink(res) {
+    return res.status(400).send({
+        code: 'INVALID_PASSWORD_RESET_LINK',
+        error: 'El enlace de recuperación no es válido, ha caducado o ya se ha utilizado. Solicita un nuevo enlace.',
+    })
+}
+
+async function updatePasswordPublic(req, res) {
+    const { code } = req.params
+    if (!/^r1_[0-9a-f]{64}$/.test(code)) return invalidLink(res)
+
+    const { error, value } = schema.validate(req.body)
+    if (error) {
+        return createJsonError({ status: 400, message: 'Introduce una contraseña de 4 a 20 caracteres' }, res)
+    }
+
     try {
-        const { body } = req
+        const tokenHash = createHash('sha256').update(code).digest('hex')
+        const idUser = await findPasswordResetUserId(tokenHash)
+        if (!idUser) return invalidLink(res)
 
-        await schema.validateAsync(body)
-        const { code } = req.params
+        const passwordHash = await bcrypt.hash(value.password, 12)
+        const consumed = await consumePasswordResetToken(idUser, tokenHash, passwordHash)
+        if (!consumed) return invalidLink(res)
 
-        if (!code) {
-            logger.error(`Usuario ha ingresado un codigo no válido`, code)
-            throwJsonError(400, 'Código no válido')
-        }
-        const user = await getUserByVerificationCode(code)
-
-        const { password } = body
-        const { nameUser } = user
-        const passwordHash = await bcrypt.hash(password, 12)
-
-        await udpatePassworByNameUser(nameUser, passwordHash)
-
-        logger.info(
-            `Usuario con código de verificación ${code} ha cambiado su contraseña correctamente`
-        )
-
-        res.status(200)
-        res.send({ message: 'Contraseña cambiada correctamente' })
-    } catch (error) {
-        createJsonError(error, res)
+        res.status(200).send({ message: 'Contraseña cambiada correctamente' })
+    } catch {
+        createJsonError({ status: 500, message: 'No se pudo cambiar la contraseña' }, res)
     }
 }
 
-module.exports = udpatePasswordPublic
+module.exports = updatePasswordPublic

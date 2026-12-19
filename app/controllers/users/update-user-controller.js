@@ -1,10 +1,8 @@
 'use strict'
 
 const Joi = require('joi')
-const bcrypt = require('bcryptjs')
 const randomstring = require('randomstring')
 const {
-    addVerificationCode,
     findUserByEmail,
     findUserById,
     udpateUserById,
@@ -39,16 +37,21 @@ async function updateUser(req, res) {
             throwJsonError(409, 'Ya existe un usuario con ese email')
         }
 
-        await udpateUserById({
+        const verificationCode = email !== userById.email ? randomstring.generate(64) : null
+        const updated = await udpateUserById({
             idUser,
             nameUser,
             email,
             phone,
+            previousEmail: userById.email,
+            verificationCode,
         })
 
-        if (email !== userById.email) {
-            const verificationCode = randomstring.generate(64)
-            await addVerificationCode(idUser, verificationCode)
+        if (!updated) {
+            throwJsonError(409, 'El perfil ha cambiado. Vuelve a intentarlo.')
+        }
+
+        if (verificationCode) {
             await sendMailRegister(nameUser, email, verificationCode)
         }
 

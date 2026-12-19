@@ -68,32 +68,9 @@ async function sendMailCorrectValidation(name, email) {
     }
 }
 
-async function sendMailRecoveryPassword(name, email, temporaryPassword) {
+async function sendMailRecoveryPasswordWeb(name, email, token) {
     try {
-        const sendSmtpEmail = {
-            sender: { name: 'Atkinson Barber Shop', email: BREVO_FROM },
-            to: [{ email }],
-            subject: 'Atkinson Barber Shop - Restablecimiento de contraseña',
-            htmlContent: `
-        <div style="text-align: center;">
-          <img src="https://www.dafont.com/forum/attach/orig/2/1/217371.gif" alt="Logo" style="width: 200px;">
-          <h1>Atkinson Barber Shop</h1>
-          <p>Hola ${name},</p>
-          <p>Hemos recibido una solicitud para restablecer tu contraseña.</p>
-          <p><strong>${temporaryPassword}</strong></p>
-        </div>
-      `,
-        }
-        await apiInstance.sendTransacEmail(sendSmtpEmail)
-    } catch (error) {
-        logger.error(`Error al enviar mail de recuperación a ${email}`, error)
-        throw new Error('Error al enviar el mail')
-    }
-}
-
-async function sendMailRecoveryPasswordWeb(name, email, verificationCode) {
-    try {
-        const recoveryUrl = `${FRONTEND_URL}/reset-password?code=${verificationCode}`
+        const recoveryUrl = `${FRONTEND_URL}/reset-password?code=${token}`
         const sendSmtpEmail = {
             sender: { name: 'Atkinson Barber Shop', email: BREVO_FROM },
             to: [{ email }],
@@ -103,17 +80,14 @@ async function sendMailRecoveryPasswordWeb(name, email, verificationCode) {
           <img src="https://www.dafont.com/forum/attach/orig/2/1/217371.gif" style="width: 200px;">
           <h1>Atkinson Barber Shop</h1>
           <p>Hola ${name},</p>
-          <p>Para recuperar tu contraseña, haz clic en el siguiente enlace:</p>
+          <p>Para recuperar tu contraseña, haz clic en el siguiente enlace. Caduca en 30 minutos:</p>
           <a href="${recoveryUrl}">${recoveryUrl}</a>
         </div>
       `,
         }
         await apiInstance.sendTransacEmail(sendSmtpEmail)
-    } catch (error) {
-        logger.error(
-            `Error al enviar mail de recuperación web a ${email}`,
-            error
-        )
+    } catch {
+        logger.error('Error al enviar el correo de recuperación web')
         throw new Error('Error al enviar el mail')
     }
 }
@@ -172,7 +146,6 @@ module.exports = {
     sendMailRegister,
     sendMailCorrectValidation,
     sendMailRecoveryPasswordWeb,
-    sendMailRecoveryPassword,
     sendMailCitaActualizada,
     sendMailCitaCancelada,
 }

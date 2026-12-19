@@ -4,13 +4,10 @@ const Joi = require('joi')
 const createJsonError = require('../../errors/create-json-error')
 const throwJsonError = require('../../errors/throw-json-error')
 const {
-    getUserByVerificationCode,
-    udpatePassworByNameUser,
     findUserById,
     updatePasswordByIdUser,
 } = require('../../repositories/users-repository')
 const bcrypt = require('bcryptjs')
-const { log } = require('winston')
 const logger = require('../../logs/logger')
 
 const schema = Joi.object().keys({
