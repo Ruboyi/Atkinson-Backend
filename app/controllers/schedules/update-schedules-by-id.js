@@ -22,7 +22,7 @@ async function updateShedyleById(req, res) {
         const { body } = req
 
         if (role !== 'admin') {
-            throwJsonError('No tienes permisos para editar horarios', 403)
+            throwJsonError(403, 'No tienes permisos para editar horarios')
         }
 
         await schema.validateAsync(body)

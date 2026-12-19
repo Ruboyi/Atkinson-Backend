@@ -16,13 +16,13 @@ async function getBarbers(req, res) {
 
         // Validar el resultado
         if (!barbers || barbers.length === 0) {
-            throwJsonError('No se encontraron barberos', 404, res)
+            throwJsonError(404, 'No se encontraron barberos')
             return
         }
         const allSchedules = await getAllSchedules()
 
         if (!allSchedules || allSchedules.length === 0) {
-            throwJsonError('No se encontraron horarios', 404, res)
+            throwJsonError(404, 'No se encontraron horarios')
             return
         }
 

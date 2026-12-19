@@ -18,7 +18,7 @@ async function getAllServicesController(req, res) {
         const services = await getServices(idBarbershop)
 
         if (services.length === 0) {
-            throwJsonError('No se encontraron servicios.', 404)
+            throwJsonError(404, 'No se encontraron servicios.')
         }
         logger.info(
             `Usuario con id: ${idUser} ha accedido a todos los servicios`

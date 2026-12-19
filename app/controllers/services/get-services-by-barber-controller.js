@@ -21,8 +21,8 @@ async function getServicesByBarberController(req, res) {
 
         if (services.length === 0) {
             throwJsonError(
-                `No se encontraron servicios para el barbero con id: ${idBarber}.`,
-                404
+                404,
+                `No se encontraron servicios para el barbero con id: ${idBarber}.`
             )
         }
         logger.info(

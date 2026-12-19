@@ -18,7 +18,7 @@ async function getBarbershops(req, res) {
         const barberShops = await getAllBarberShops()
 
         if (!barberShops || barberShops.length === 0) {
-            throwJsonError('No se encontraron barberias', 404, res)
+            throwJsonError(404, 'No se encontraron barberias')
             return
         }
 

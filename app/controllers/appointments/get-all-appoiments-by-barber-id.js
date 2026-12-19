@@ -16,7 +16,7 @@ async function getAllAppoimnetsByBarberId(req, res) {
             `El usuario con id: ${idUser} ha accedido a todas las citas del barbero con id: ${idBarber}`
         )
 
-        if (!idBarber) throwJsonError('No se encontró el id del barbero', 404)
+        if (!idBarber) throwJsonError(404, 'No se encontró el id del barbero')
 
         const appointments = await getAppoimentsByBarberIdAndDate(
             Number(idBarber),
