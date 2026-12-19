@@ -6,6 +6,7 @@ const { createUserByAdmin } = require('./users-repository')
 const LONG_SERVICES = [13, 14, 16]
 const LONG_SERVICE_SECONDS = 60 * 60
 const STANDARD_SERVICE_SECONDS = 30 * 60
+const BLOCKED_APPOINTMENT_USER_ID = 76
 const FAMILY_USERS = [561, 615, 1716]
 const MAX_APPOINTMENTS_PER_USER = 3
 const LIMIT_ABSENCES = 2
@@ -61,15 +62,19 @@ async function rejectOverlap(connection, {
     idBarber,
     appointmentDate,
     idService,
+    idUser,
     idAppointment = null,
-}) {
+}, { asAdmin }) {
+    const isBlock = Number(idUser) === BLOCKED_APPOINTMENT_USER_ID
     const duration = LONG_SERVICES.includes(Number(idService))
         ? LONG_SERVICE_SECONDS
         : STANDARD_SERVICE_SECONDS
+
     // Strict inequalities allow either appointment to start when the other ends.
     const [[conflict]] = await connection.query(
         `SELECT 1 FROM appointments
          WHERE idBarber = ? AND canceled = 0
+           AND (? OR idUser = ? OR DATE_FORMAT(appointmentDate, '%Y-%m-%d %H:%i') = ?)
            AND TIMESTAMPDIFF(SECOND, appointmentDate, ?) > ?
            AND TIMESTAMPDIFF(SECOND, appointmentDate, ?) <
                CASE WHEN idService IN (?) THEN ? ELSE ? END
@@ -77,6 +82,9 @@ async function rejectOverlap(connection, {
          LIMIT 1`,
         [
             idBarber,
+            !asAdmin || isBlock,
+            BLOCKED_APPOINTMENT_USER_ID,
+            appointmentDate.slice(0, 16),
             appointmentDate,
             -duration,
             appointmentDate,
@@ -128,7 +136,11 @@ async function createAppointment(appointmentData, { asAdmin = false } = {}) {
         }
 
         await lockBarbers(connection, barberId)
-        await rejectOverlap(connection, { idBarber: barberId, appointmentDate, idService: serviceId })
+        await rejectOverlap(
+            connection,
+            { idBarber: barberId, appointmentDate, idService: serviceId, idUser },
+            { asAdmin }
+        )
         if (!asAdmin) await checkClientBookingLimits(connection, idUser, user.absences)
 
         const [result] = await connection.query(
@@ -176,7 +188,7 @@ async function updateAppointment(data) {
             missingMessage: 'La cita no existe',
         })
         await lockBarbers(connection, current.idBarber, idBarber)
-        await rejectOverlap(connection, data)
+        await rejectOverlap(connection, { ...data, idUser: current.idUser }, { asAdmin: true })
 
         if (madridWallTimeToTimestamp(appointmentDate) < Date.now()) {
             throwJsonError(400, 'La hora de la cita ya ha pasado')
