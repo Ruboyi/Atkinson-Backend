@@ -1,6 +1,6 @@
 const getPool = require('../infrastructure/database-infrastructure')
 const throwJsonError = require('../errors/throw-json-error')
-const { formatMadridDateTime, madridWallTimeToTimestamp } = require('../helpers/appointment-date')
+const { exceedsClientBookingWindow, formatMadridDateTime, madridWallTimeToTimestamp } = require('../helpers/appointment-date')
 const { createUserByAdmin } = require('./users-repository')
 
 const LONG_SERVICES = [13, 14, 16]
@@ -124,6 +124,10 @@ async function checkClientBookingLimits(connection, idUser, absences) {
 
 async function createAppointment(appointmentData, { asAdmin = false } = {}) {
     const { barberId, appointmentDate, serviceId, barbershopId } = appointmentData
+
+    if (!asAdmin && exceedsClientBookingWindow(appointmentDate)) {
+        throwJsonError(400, 'Solo puedes reservar hasta un mes por adelantado.')
+    }
 
     return withAppointmentTransaction(async connection => {
         let { idUser } = appointmentData

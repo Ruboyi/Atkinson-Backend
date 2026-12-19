@@ -26,6 +26,20 @@ function appointmentDateForStorage(input, validatedDate) {
     return formatMadridDateTime(validatedDate)
 }
 
+function clientBookingLastDay(now = new Date()) {
+    const today = formatMadridDateTime(now).slice(0, 10)
+    const lastDay = new Date(`${today.slice(0, 7)}-01T00:00:00Z`)
+    // UTC is used only for calendar arithmetic on the Madrid date.
+    lastDay.setUTCMonth(lastDay.getUTCMonth() + 2, 0)
+    lastDay.setUTCDate(Math.min(Number(today.slice(8)), lastDay.getUTCDate()))
+    return lastDay.toISOString().slice(0, 10)
+}
+
+function exceedsClientBookingWindow(appointmentDate, now) {
+    const [day] = appointmentDate.split(' ')
+    return Number(day.replaceAll('-', '')) > Number(clientBookingLastDay(now).replaceAll('-', ''))
+}
+
 function parseWallTimeAsUTC(wallTime) {
     return Date.parse(wallTime.replace(' ', 'T') + 'Z')
 }
@@ -42,6 +56,7 @@ function madridWallTimeToTimestamp(wallTime) {
 
 module.exports = {
     appointmentDateForStorage,
+    exceedsClientBookingWindow,
     formatMadridDateTime,
     madridWallTimeToTimestamp,
 }
