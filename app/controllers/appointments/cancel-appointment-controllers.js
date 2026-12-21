@@ -75,10 +75,19 @@ async function cancelAppointmentById(req, res) {
                     `El usuario con id: ${idUser} ha recibido una notificación de cancelación de cita`
                 )
             }
-            await sendMailCitaCancelada(user.nameUser, user.email)
-            logger.info(
-                `El usuario con id: ${idUser} ha recibido un mail de cancelación de cita`
-            )
+            const email = user.email?.trim()
+            if (email) {
+                try {
+                    await sendMailCitaCancelada(user.nameUser, email)
+                    logger.info(
+                        `El usuario con id: ${appointment.idUser} ha recibido un mail de cancelación de cita`
+                    )
+                } catch {
+                    logger.warn(
+                        `La cita con id: ${idAppointment} quedó cancelada y falló el aviso por correo`
+                    )
+                }
+            }
         }
 
         res.status(200).send({ message: 'Cita cancelada' })
