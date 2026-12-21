@@ -1,0 +1,25 @@
+app/controllers/users/get-user-session-controller.js
+  s_ca1af58fa1e21c::t_ac7d11b81fcb60 1-32
+app/middlewares/validate-auth.js
+  s_ca1af58fa1e21c::t_6759b78d53d4ec 25-26
+app/routes/users-routes.js
+  s_ca1af58fa1e21c::t_f1f959ddafaa45 11,57
+test/user-session.test.js
+  s_ca1af58fa1e21c::t_42d1b39490180a 1-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c64a862a7ce194a9b8cc178a5c673cecbb3a7562",
+  "prompts": {},
+  "sessions": {
+    "s_ca1af58fa1e21c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "01a28b1e-e696-7882-94ce-d69c83e3be25",
+        "model": "unknown"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    }
+  }
+}
