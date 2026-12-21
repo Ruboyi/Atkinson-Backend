@@ -1,0 +1,21 @@
+app/controllers/appointments/cancel-appointment-controllers.js
+  s_70c88d27f2f8b5::t_c2b6f3157b939f 78-90
+test/cancel-appointment.test.js
+  s_70c88d27f2f8b5::t_ef972199ca4d39 1-99
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "77d8500d8ab109401d9a2a2911f1488102616e64",
+  "prompts": {},
+  "sessions": {
+    "s_70c88d27f2f8b5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297c3-96ee-7941-a62d-237ef3653e03",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Rubodev-Inditex <rubenlva@ext.inditex.com>"
+    }
+  }
+}
